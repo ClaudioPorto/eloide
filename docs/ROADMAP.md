@@ -1,9 +1,9 @@
 # Roadmap executável
 
 ## Sprint 0 — Fundação (próxima etapa)
-- [ ] F0-01 Aprovar stack e ADRs de arquitetura e isolamento.
-- [ ] F0-02 Inicializar Git, workspace web/API e CI (lint, typecheck, testes).
-- [ ] F0-03 Configurar PostgreSQL local e migrações; documentar ambiente.
+- [x] F0-01 Aprovar stack e ADRs de arquitetura e isolamento.
+- [x] F0-02 Inicializar Git, workspace web/API e CI (lint, typecheck, testes).
+- [x] F0-03 Configurar PostgreSQL local e migrações; documentar ambiente.
 - [ ] F0-04 Implementar identidade, tenant, membership e escopo autorizado.
 - [ ] F0-05 Implementar provisionamento de organização, empresa e estabelecimento.
 - [ ] F0-06 Implementar perfil empresarial temporal e catálogo inicial MEI.

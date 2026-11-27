@@ -1,0 +1,27 @@
+name: eloide
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-eloide}
+      POSTGRES_USER: ${POSTGRES_USER:-eloide}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eloide_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - eloide_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-eloide} -d ${POSTGRES_DB:-eloide}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  eloide_postgres_data:

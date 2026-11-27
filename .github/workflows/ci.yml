@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: eloide
+          POSTGRES_USER: eloide
+          POSTGRES_PASSWORD: eloide_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U eloide -d eloide"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+        env:
+          DATABASE_URL: postgresql://eloide:eloide_ci_password@localhost:5432/eloide?schema=public
+      - run: npm run db:migrate:deploy
+        env:
+          DATABASE_URL: postgresql://eloide:eloide_ci_password@localhost:5432/eloide?schema=public
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run test:e2e --workspace=api
+      - run: npm run build

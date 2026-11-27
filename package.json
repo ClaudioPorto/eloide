@@ -1,0 +1,30 @@
+{
+  "name": "eloide",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "apps/api"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=web",
+    "dev:web": "npm run dev --workspace=web",
+    "dev:api": "npm run start:dev --workspace=api",
+    "build": "npm run build --workspace=web && npm run build --workspace=api",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v",
+    "db:migrate": "npm run db:migrate:dev --workspace=api",
+    "db:migrate:dev": "npm run db:migrate:dev --workspace=api",
+    "db:migrate:deploy": "npm run db:migrate:deploy --workspace=api",
+    "db:generate": "npm run db:generate --workspace=api",
+    "db:status": "npm run db:status --workspace=api"
+  },
+  "engines": {
+    "node": ">=22.22.0",
+    "npm": ">=9"
+  }
+}
