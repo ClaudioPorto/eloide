@@ -26,6 +26,7 @@ const PROFILE_LEGAL_NATURE_CODE: Record<SupportedLegalNature, string> = {
 
 const SESSION_STORAGE_KEY = "eloide-web-session";
 const DEFAULT_PERIOD = { from: "2026-01-01", to: "2026-12-31" };
+type DashboardSectionId = "overview" | "financial" | "fiscal" | "subscription" | "configuration";
 
 function readStoredSession(): Session | null {
   if (typeof window === "undefined") {
@@ -81,6 +82,8 @@ export default function Home() {
   const [complianceLoadingId, setComplianceLoadingId] = useState("");
   const [entries, setEntries] = useState<FinancialEntry[]>([]);
   const [entriesDirection, setEntriesDirection] = useState<"ALL" | "INCOME" | "EXPENSE">("ALL");
+  const [activeSection, setActiveSection] = useState<DashboardSectionId>("overview");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   async function api(
     path: string,
@@ -97,6 +100,13 @@ export default function Home() {
       },
     });
     const body = await response.json().catch(() => ({}));
+    if (response.status === 401 && step !== "auth") {
+      persistSession(null);
+      setSummary(null);
+      setStep("auth");
+      setMode("login");
+      setError("Sua sessão expirou. Entre novamente.");
+    }
     if (!response.ok) {
       throw new Error(body.message ?? "Não foi possível concluir a operação.");
     }
@@ -432,8 +442,31 @@ export default function Home() {
     setError("");
   }
 
+  function navigateToSection(section: DashboardSectionId) {
+    setActiveSection(section);
+    setMobileMenuOpen(false);
+    document.getElementById(section)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  const dashboardNavItems: Array<{ id: DashboardSectionId; label: string }> = [
+    { id: "overview", label: "Visão geral" },
+    { id: "financial", label: "Financeiro" },
+    { id: "fiscal", label: "Fiscal" },
+    { id: "subscription", label: "Assinatura" },
+    { id: "configuration", label: "Configuração" },
+  ];
+
+  const activeSectionLabel =
+    dashboardNavItems.find((item) => item.id === activeSection)?.label ?? "Visão geral";
+
   return (
-    <main className="min-h-screen bg-slate-100">
+    <main id="main-content" className="min-h-screen bg-slate-100">
+      <a
+        href="#main-content"
+        className="sr-only fixed left-3 top-3 z-50 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-slate-950 focus:not-sr-only"
+      >
+        Ir para o conteúdo
+      </a>
       {step === "dashboard" ? (
         <div className="min-h-screen lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
           <aside className="hidden border-r border-slate-200 bg-slate-950 px-4 py-6 lg:flex lg:flex-col">
@@ -445,22 +478,19 @@ export default function Home() {
               </div>
             </div>
             <nav className="mt-8 space-y-1" aria-label="Navegação principal">
-              {[
-                ["Visão geral", true],
-                ["Financeiro", false],
-                ["Fiscal", false],
-                ["Assinatura", false],
-              ].map(([label, active]) => (
+              {dashboardNavItems.map((item) => (
                 <button
-                  key={String(label)}
+                  key={item.id}
                   type="button"
+                  onClick={() => navigateToSection(item.id)}
+                  aria-current={activeSection === item.id ? "page" : undefined}
                   className={`flex w-full items-center rounded-lg px-3 py-2.5 text-left text-sm font-medium ${
-                    active
+                    activeSection === item.id
                       ? "bg-slate-800 text-white"
                       : "text-slate-400 hover:bg-slate-900 hover:text-white"
                   }`}
                 >
-                  {String(label)}
+                  {item.label}
                 </button>
               ))}
             </nav>
@@ -475,18 +505,55 @@ export default function Home() {
 
           <div className="min-w-0">
             <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
-              <div>
-                <p className="text-xs font-medium text-slate-500">Eloide MEI</p>
-                <h1 className="text-lg font-semibold text-slate-950">Visão geral</h1>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-medium text-slate-500">Eloide MEI / {activeSectionLabel}</p>
+                <h1 className="truncate text-lg font-semibold text-slate-950">{activeSectionLabel}</h1>
               </div>
-              <button
-                type="button"
-                onClick={logout}
-                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 lg:hidden"
-              >
-                Sair
-              </button>
+              <div className="flex items-center gap-2 lg:hidden">
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen((open) => !open)}
+                  aria-expanded={mobileMenuOpen}
+                  aria-controls="mobile-admin-navigation"
+                  className="min-h-10 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700"
+                >
+                  Menu
+                </button>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="min-h-10 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700"
+                >
+                  Sair
+                </button>
+              </div>
             </header>
+
+            {mobileMenuOpen && (
+              <nav
+                id="mobile-admin-navigation"
+                className="border-b border-slate-200 bg-white px-4 py-3 lg:hidden"
+                aria-label="Navegação móvel"
+              >
+                <div className="grid grid-cols-2 gap-2">
+                  {dashboardNavItems.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => navigateToSection(item.id)}
+                      aria-current={activeSection === item.id ? "page" : undefined}
+                      className={`min-h-11 rounded-xl px-3 text-left text-sm font-semibold ${
+                        activeSection === item.id
+                          ? "bg-slate-950 text-white"
+                          : "border border-slate-200 bg-slate-50 text-slate-700"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </nav>
+            )}
 
             <div className="mx-auto max-w-[1440px] p-4 sm:p-6 lg:p-8">
               {error && (
@@ -519,6 +586,7 @@ export default function Home() {
                   completeComplianceItem={completeComplianceItem}
                   complianceLoadingId={complianceLoadingId}
                   entries={entries}
+                  logout={logout}
                 />
               ) : (
                 <DashboardBootstrapSection

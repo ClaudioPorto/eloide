@@ -163,6 +163,7 @@ type DashboardSectionProps = {
   completeComplianceItem: (itemId: string) => Promise<void>;
   complianceLoadingId: string;
   entries: FinancialEntry[];
+  logout: () => void;
 };
 
 export function DashboardSection({
@@ -188,9 +189,10 @@ export function DashboardSection({
   completeComplianceItem,
   complianceLoadingId,
   entries,
+  logout,
 }: DashboardSectionProps) {
   return (
-    <section className="space-y-6">
+    <section id="overview" className="scroll-mt-20 space-y-6">
       <div>
         <p className="text-sm font-medium text-slate-500">Período selecionado</p>
         <h2 className="mt-1 text-2xl font-semibold text-slate-950">
@@ -206,7 +208,7 @@ export function DashboardSection({
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="space-y-6">
+        <div id="financial" className="scroll-mt-20 space-y-6">
           <form onSubmit={handleRefreshSummary} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
               <div className="grid flex-1 grid-cols-2 gap-3">
@@ -264,7 +266,7 @@ export function DashboardSection({
             )}
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <section id="fiscal" className="scroll-mt-20 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="mb-4">
               <h2 className="font-semibold text-slate-950">Fiscal MEI</h2>
               <p className="mt-1 text-xs text-slate-500">Limite e obrigações</p>
@@ -337,7 +339,7 @@ export function DashboardSection({
             </button>
           </form>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <section id="subscription" className="scroll-mt-20 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="font-semibold text-slate-950">Assinaturas</h2>
             <form onSubmit={createSubscription} className="mt-4 space-y-3">
               <FieldCompact name="name" label="Nome" />
@@ -380,6 +382,17 @@ export function DashboardSection({
                 </article>
               ))}
             </div>
+          </section>
+          <section id="configuration" className="scroll-mt-20 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="font-semibold text-slate-950">Configuração da conta</h2>
+            <p className="mt-1 text-sm text-slate-500">Sessão ativa neste ambiente Eloide MEI.</p>
+            <button
+              type="button"
+              onClick={logout}
+              className="mt-4 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm font-semibold text-slate-700"
+            >
+              Encerrar sessão
+            </button>
           </section>
         </aside>
       </div>

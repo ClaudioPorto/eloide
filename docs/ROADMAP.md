@@ -44,11 +44,11 @@ Objetivo: transformar o shell administrativo aprovado em um sistema web completo
 Gate: todos os fluxos críticos utilizáveis em desktop e 360 px, com autorização, isolamento, idempotência, validação, estados vazios, erros, loading e recuperação testados.
 
 ### WEB-01 — Shell, navegação e identidade visual
-- [ ] WEB-01.1 Navegação administrativa responsiva entre visão geral, financeiro, fiscal, assinatura e configuração.
-- [ ] WEB-01.2 Estado ativo da seção, breadcrumbs, cabeçalho operacional e menu móvel acessível.
-- [ ] WEB-01.3 Componentes visuais padronizados com Tailwind para cards, tabelas, filtros, formulários, modais, alertas e estados vazios.
-- [ ] WEB-01.4 Sessão persistida, logout, recuperação de sessão e tratamento consistente de sessão expirada.
-- [ ] WEB-01.5 Acessibilidade: labels, foco visível, navegação por teclado, feedback de erro e contraste adequado.
+- [x] WEB-01.1 Navegação administrativa responsiva entre visão geral, financeiro, fiscal, assinatura e configuração.
+- [x] WEB-01.2 Estado ativo da seção, breadcrumbs, cabeçalho operacional e menu móvel acessível.
+- [x] WEB-01.3 Componentes visuais padronizados com Tailwind para cards, tabelas, filtros, formulários, modais, alertas e estados vazios.
+- [x] WEB-01.4 Sessão persistida, logout, recuperação de sessão e tratamento consistente de sessão expirada.
+- [x] WEB-01.5 Acessibilidade: labels, foco visível, navegação por teclado, feedback de erro e contraste adequado.
 
 Critérios: navegação no desktop e em 360 px sem rolagem horizontal; nenhum atalho funcional depende de hover.
 
