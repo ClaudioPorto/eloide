@@ -433,70 +433,160 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-xl px-5 py-8 sm:px-8 sm:py-12">
-      <header className="mb-8">
-        <p className="text-sm font-semibold text-emerald-700">Eloide MEI</p>
-        <h1 className="mt-1 text-2xl font-semibold">
-          {step === "dashboard" ? "Painel web" : "Comece a usar"}
-        </h1>
-      </header>
+    <main className="min-h-screen bg-slate-100">
+      {step === "dashboard" ? (
+        <div className="min-h-screen lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+          <aside className="hidden border-r border-slate-200 bg-slate-950 px-4 py-6 lg:flex lg:flex-col">
+            <div className="flex items-center gap-3 px-2">
+              <div className="grid size-10 place-items-center rounded-xl bg-emerald-500 text-sm font-bold text-slate-950">E</div>
+              <div>
+                <p className="font-semibold text-white">Eloide MEI</p>
+                <p className="text-xs text-slate-400">Gestão empresarial</p>
+              </div>
+            </div>
+            <nav className="mt-8 space-y-1" aria-label="Navegação principal">
+              {[
+                ["Visão geral", true],
+                ["Financeiro", false],
+                ["Fiscal", false],
+                ["Assinatura", false],
+              ].map(([label, active]) => (
+                <button
+                  key={String(label)}
+                  type="button"
+                  className={`flex w-full items-center rounded-lg px-3 py-2.5 text-left text-sm font-medium ${
+                    active
+                      ? "bg-slate-800 text-white"
+                      : "text-slate-400 hover:bg-slate-900 hover:text-white"
+                  }`}
+                >
+                  {String(label)}
+                </button>
+              ))}
+            </nav>
+            <button
+              type="button"
+              onClick={logout}
+              className="mt-auto rounded-lg border border-slate-700 px-3 py-2 text-sm font-semibold text-slate-300 hover:bg-slate-900"
+            >
+              Sair da conta
+            </button>
+          </aside>
 
-      {error && (
-        <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-          {error}
-        </p>
-      )}
+          <div className="min-w-0">
+            <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+              <div>
+                <p className="text-xs font-medium text-slate-500">Eloide MEI</p>
+                <h1 className="text-lg font-semibold text-slate-950">Visão geral</h1>
+              </div>
+              <button
+                type="button"
+                onClick={logout}
+                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 lg:hidden"
+              >
+                Sair
+              </button>
+            </header>
 
-      {step === "auth" && (
-        <AuthSection
-          mode={mode}
-          setMode={setMode}
-          loading={loading}
-          authenticate={authenticate}
-        />
-      )}
+            <div className="mx-auto max-w-[1440px] p-4 sm:p-6 lg:p-8">
+              {error && (
+                <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                  {error}
+                </p>
+              )}
 
-      {step === "profile" && (
-        <ProfileSection
-          loading={loading}
-          createProfile={createProfile}
-        />
-      )}
+              {summary ? (
+                <DashboardSection
+                  summary={summary}
+                  period={period}
+                  setPeriod={setPeriod}
+                  loading={loading}
+                  handleRefreshSummary={handleRefreshSummary}
+                  entriesDirection={entriesDirection}
+                  setEntriesDirection={setEntriesDirection}
+                  submitQuickEntry={submitQuickEntry}
+                  quickLoading={quickLoading}
+                  accounts={accounts}
+                  categories={categories}
+                  createSubscription={createSubscription}
+                  subscriptionLoading={subscriptionLoading}
+                  capabilities={capabilities}
+                  subscriptions={subscriptions}
+                  cancelSubscription={cancelSubscription}
+                  cancelingSubscriptionId={cancelingSubscriptionId}
+                  fiscalAlert={fiscalAlert}
+                  openComplianceItems={openComplianceItems}
+                  completeComplianceItem={completeComplianceItem}
+                  complianceLoadingId={complianceLoadingId}
+                  entries={entries}
+                />
+              ) : (
+                <DashboardBootstrapSection
+                  loading={loading}
+                  loadDashboardData={loadDashboardData}
+                  logout={logout}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="grid min-h-screen lg:grid-cols-[minmax(360px,44%)_minmax(0,1fr)]">
+          <aside className="hidden bg-slate-950 p-10 text-white lg:flex lg:flex-col lg:justify-between">
+            <div className="flex items-center gap-3">
+              <div className="grid size-11 place-items-center rounded-xl bg-emerald-500 text-lg font-bold text-slate-950">E</div>
+              <div>
+                <p className="font-semibold">Eloide MEI</p>
+                <p className="text-sm text-slate-400">Gestão simples para sua empresa</p>
+              </div>
+            </div>
+            <div className="max-w-md">
+              <p className="text-3xl font-semibold leading-tight">Organize suas finanças e obrigações em um só lugar.</p>
+              <p className="mt-4 text-sm leading-6 text-slate-400">
+                Caixa, resultado, receita bruta e acompanhamento fiscal em uma visão clara.
+              </p>
+            </div>
+            <p className="text-xs text-slate-500">Eloide ERP · MEI</p>
+          </aside>
 
-      {step === "dashboard" && !summary && (
-        <DashboardBootstrapSection
-          loading={loading}
-          loadDashboardData={loadDashboardData}
-          logout={logout}
-        />
-      )}
+          <div className="flex min-h-screen items-center justify-center px-4 py-10 sm:px-8">
+            <section className="w-full max-w-md">
+              <div className="mb-8 flex items-center gap-3 lg:hidden">
+                <div className="grid size-10 place-items-center rounded-xl bg-slate-950 text-sm font-bold text-emerald-400">E</div>
+                <div>
+                  <p className="font-semibold text-slate-950">Eloide MEI</p>
+                  <p className="text-xs text-slate-500">Gestão empresarial</p>
+                </div>
+              </div>
+              <div className="mb-6">
+                <p className="text-sm font-medium text-emerald-700">
+                  {step === "profile" ? "Configuração inicial" : "Bem-vindo"}
+                </p>
+                <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-950">
+                  {step === "profile" ? "Complete seu perfil" : mode === "register" ? "Crie sua conta" : "Acesse sua conta"}
+                </h1>
+              </div>
 
-      {step === "dashboard" && summary && (
-        <DashboardSection
-          summary={summary}
-          period={period}
-          setPeriod={setPeriod}
-          loading={loading}
-          handleRefreshSummary={handleRefreshSummary}
-          entriesDirection={entriesDirection}
-          setEntriesDirection={setEntriesDirection}
-          submitQuickEntry={submitQuickEntry}
-          quickLoading={quickLoading}
-          accounts={accounts}
-          categories={categories}
-          createSubscription={createSubscription}
-          subscriptionLoading={subscriptionLoading}
-          capabilities={capabilities}
-          subscriptions={subscriptions}
-          cancelSubscription={cancelSubscription}
-          cancelingSubscriptionId={cancelingSubscriptionId}
-          fiscalAlert={fiscalAlert}
-          openComplianceItems={openComplianceItems}
-          completeComplianceItem={completeComplianceItem}
-          complianceLoadingId={complianceLoadingId}
-          entries={entries}
-          logout={logout}
-        />
+              {error && (
+                <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                  {error}
+                </p>
+              )}
+
+              {step === "auth" && (
+                <AuthSection
+                  mode={mode}
+                  setMode={setMode}
+                  loading={loading}
+                  authenticate={authenticate}
+                />
+              )}
+              {step === "profile" && (
+                <ProfileSection loading={loading} createProfile={createProfile} />
+              )}
+            </section>
+          </div>
+        </div>
       )}
     </main>
   );

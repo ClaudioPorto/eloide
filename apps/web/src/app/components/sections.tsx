@@ -22,19 +22,23 @@ export function AuthSection({
   authenticate: (event: FormEvent<HTMLFormElement>) => Promise<void>;
 }) {
   return (
-    <section className="space-y-4">
-      <div className="grid grid-cols-2 gap-2 rounded-lg bg-zinc-100 p-1">
+    <section className="space-y-5">
+      <div className="grid grid-cols-2 rounded-xl border border-slate-200 bg-slate-100 p-1">
         <button
           type="button"
           onClick={() => setMode("register")}
-          className={`rounded-md px-3 py-2 text-sm font-semibold ${mode === "register" ? "bg-white" : ""}`}
+          className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+            mode === "register" ? "bg-white text-slate-950 shadow-sm" : "text-slate-500"
+          }`}
         >
           Criar conta
         </button>
         <button
           type="button"
           onClick={() => setMode("login")}
-          className={`rounded-md px-3 py-2 text-sm font-semibold ${mode === "login" ? "bg-white" : ""}`}
+          className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+            mode === "login" ? "bg-white text-slate-950 shadow-sm" : "text-slate-500"
+          }`}
         >
           Entrar
         </button>
@@ -58,12 +62,12 @@ export function AuthSection({
 
         {mode === "register" && (
           <div>
-            <label className="mb-1 block text-sm font-medium" htmlFor="legalNature">Natureza jurídica</label>
+            <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="legalNature">Natureza jurídica</label>
             <select
               id="legalNature"
               name="legalNature"
               defaultValue="MEI"
-              className="w-full rounded-lg border border-zinc-300 px-3 py-3"
+              className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-100"
             >
               <option value="MEI">Microempreendedor Individual (MEI)</option>
               <option value="EI" disabled>Empresário Individual (EI)</option>
@@ -71,7 +75,7 @@ export function AuthSection({
               <option value="SA" disabled>Sociedade Anônima (S.A.)</option>
               <option value="SLU" disabled>Sociedade Limitada Unipessoal (SLU)</option>
             </select>
-            <p className="mt-1 text-xs text-zinc-500">Outras naturezas ainda não são suportadas.</p>
+            <p className="mt-2 text-xs text-slate-500">Outras naturezas ainda não são suportadas.</p>
           </div>
         )}
         <Submit loading={loading} label={mode === "register" ? "Criar conta" : "Entrar"} />
@@ -90,16 +94,16 @@ export function ProfileSection({
   return (
     <form onSubmit={createProfile} className="space-y-4">
       <div>
-        <label className="mb-1 block text-sm font-medium" htmlFor="validFrom">Início da vigência</label>
+        <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="validFrom">Início da vigência</label>
         <input
           id="validFrom"
           name="validFrom"
           type="date"
           required
-          className="w-full rounded-lg border border-zinc-300 px-3 py-3"
+          className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-100"
         />
       </div>
-      <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-4 text-sm">
+      <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
         Perfil inicial: MEI, SIMEI e Simples Nacional.
       </div>
       <Submit loading={loading} label="Salvar perfil" />
@@ -117,19 +121,19 @@ export function DashboardBootstrapSection({
   logout: () => void;
 }) {
   return (
-    <section className="space-y-4 rounded-lg border border-zinc-200 p-4">
-      <p className="text-sm text-zinc-700">
+    <section className="mx-auto max-w-lg space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <p className="text-sm text-slate-700">
         Sessão encontrada. Clique abaixo para carregar o painel.
       </p>
       <button
         type="button"
         onClick={loadDashboardData}
         disabled={loading}
-        className="w-full rounded-lg bg-zinc-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+        className="min-h-11 w-full rounded-xl bg-slate-950 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
       >
         {loading ? "Carregando..." : "Carregar painel"}
       </button>
-      <button type="button" onClick={logout} className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm">
+      <button type="button" onClick={logout} className="min-h-11 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700">
         Sair
       </button>
     </section>
@@ -159,7 +163,6 @@ type DashboardSectionProps = {
   completeComplianceItem: (itemId: string) => Promise<void>;
   complianceLoadingId: string;
   entries: FinancialEntry[];
-  logout: () => void;
 };
 
 export function DashboardSection({
@@ -185,221 +188,201 @@ export function DashboardSection({
   completeComplianceItem,
   complianceLoadingId,
   entries,
-  logout,
 }: DashboardSectionProps) {
   return (
-    <section className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
-        <Card label="Entradas" value={summary.cashFlow.incomeSettled} />
-        <Card label="Saídas" value={summary.cashFlow.expenseSettled} />
+    <section className="space-y-6">
+      <div>
+        <p className="text-sm font-medium text-slate-500">Período selecionado</p>
+        <h2 className="mt-1 text-2xl font-semibold text-slate-950">
+          {period.from.slice(0, 10)} até {period.to.slice(0, 10)}
+        </h2>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Card label="Entradas liquidadas" value={summary.cashFlow.incomeSettled} />
+        <Card label="Saídas liquidadas" value={summary.cashFlow.expenseSettled} />
         <Card label="Saldo líquido" value={summary.cashFlow.netSettled} />
         <Card label="Obrigações abertas" value={String(summary.openObligationsCount)} />
       </div>
 
-      <form onSubmit={handleRefreshSummary} className="grid grid-cols-2 gap-2 rounded-lg border border-zinc-200 p-3">
-        <FieldCompact
-          name="from"
-          label="De"
-          type="date"
-          value={period.from}
-          onChange={(value) => setPeriod((prev) => ({ ...prev, from: value }))}
-        />
-        <FieldCompact
-          name="to"
-          label="Até"
-          type="date"
-          value={period.to}
-          onChange={(value) => setPeriod((prev) => ({ ...prev, to: value }))}
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          className="col-span-2 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
-        >
-          Atualizar resumo
-        </button>
-        <label className="col-span-2 block text-xs">
-          <span className="mb-1 block text-zinc-600">Direção dos lançamentos</span>
-          <select
-            value={entriesDirection}
-            onChange={(event) => setEntriesDirection(event.target.value as "ALL" | "INCOME" | "EXPENSE")}
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
-          >
-            <option value="ALL">Todos</option>
-            <option value="INCOME">Entradas</option>
-            <option value="EXPENSE">Saídas</option>
-          </select>
-        </label>
-      </form>
-
-      <form onSubmit={submitQuickEntry} className="space-y-3 rounded-lg border border-zinc-200 p-3">
-        <h2 className="text-sm font-semibold">Lançamento rápido</h2>
-        <select name="accountId" required className="w-full rounded-lg border border-zinc-300 px-3 py-2">
-          <option value="">Selecione a conta</option>
-          {accounts.map((account) => (
-            <option key={account.id} value={account.id}>{account.name}</option>
-          ))}
-        </select>
-        <select name="categoryId" required className="w-full rounded-lg border border-zinc-300 px-3 py-2">
-          <option value="">Selecione a categoria</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>{category.name}</option>
-          ))}
-        </select>
-        <div className="grid grid-cols-2 gap-2">
-          <FieldCompact name="amount" label="Valor" placeholder="0.00" />
-          <FieldCompact
-            name="occurredOn"
-            label="Data"
-            type="date"
-            defaultValue={period.to}
-          />
-        </div>
-        <FieldCompact name="description" label="Descrição (opcional)" />
-        <button
-          type="submit"
-          disabled={quickLoading}
-          className="w-full rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
-        >
-          {quickLoading ? "Salvando..." : "Salvar lançamento"}
-        </button>
-      </form>
-
-      <div className="rounded-lg border border-zinc-200 p-3">
-        <h2 className="mb-2 text-sm font-semibold">Últimos lançamentos</h2>
-        <ul className="space-y-2 text-sm">
-          {summary.recentEntries.map((entry) => (
-            <li key={entry.id} className="flex items-center justify-between">
-              <span>{entry.description || "Sem descrição"}</span>
-              <span className={entry.direction === "INCOME" ? "text-emerald-700" : "text-red-700"}>
-                {entry.direction === "INCOME" ? "+" : "-"}{entry.amount}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <section className="space-y-3 rounded-lg border border-zinc-200 p-3">
-        <h2 className="text-sm font-semibold">Assinaturas e capacidades</h2>
-        <form onSubmit={createSubscription} className="space-y-2">
-          <FieldCompact name="name" label="Nome da assinatura" />
-          <div className="grid grid-cols-2 gap-2">
-            <FieldCompact name="startsAt" label="Início" type="date" defaultValue={period.from} />
-            <FieldCompact name="endsAt" label="Fim (opcional)" type="date" required={false} />
-          </div>
-          <div className="space-y-1 rounded-lg border border-zinc-200 p-2">
-            <p className="text-xs font-medium text-zinc-600">Capacidades contratadas</p>
-            {capabilities.map((capability) => (
-              <label key={capability.code} className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="capabilityCode" value={capability.code} />
-                <span>{capability.name} ({capability.code})</span>
-              </label>
-            ))}
-          </div>
-          <button
-            type="submit"
-            disabled={subscriptionLoading}
-            className="w-full rounded-lg bg-zinc-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
-          >
-            {subscriptionLoading ? "Salvando..." : "Criar assinatura"}
-          </button>
-        </form>
-
-        <ul className="space-y-2 text-sm">
-          {subscriptions.map((subscription) => (
-            <li key={subscription.id} className="rounded-lg border border-zinc-200 p-2">
-              <p className="font-medium">{subscription.name}</p>
-              <p className="text-xs text-zinc-600">
-                Status: {subscription.status} • Capacidades: {subscription.capabilities.map((cap) => cap.capabilityCode).join(", ")}
-              </p>
-              {subscription.status === "ACTIVE" && (
-                <button
-                  type="button"
-                  onClick={() => cancelSubscription(subscription.id)}
-                  disabled={cancelingSubscriptionId === subscription.id}
-                  className="mt-2 rounded-lg border border-zinc-300 px-2 py-1 text-xs"
-                >
-                  {cancelingSubscriptionId === subscription.id ? "Cancelando..." : "Cancelar"}
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="space-y-3 rounded-lg border border-zinc-200 p-3">
-        <h2 className="text-sm font-semibold">Fiscal MEI</h2>
-        {fiscalAlert && (
-          <div className="rounded-lg bg-zinc-50 p-3 text-sm">
-            <p>
-              Status de limite:{" "}
-              <strong>
-                {fiscalAlert.status === "EXCEEDED"
-                  ? "Excedido"
-                  : fiscalAlert.status === "WARNING"
-                    ? "Alerta"
-                    : fiscalAlert.status === "OK"
-                      ? "OK"
-                      : "Sem regra"}
-              </strong>
-            </p>
-            <p className="text-xs text-zinc-600">
-              Receita: {fiscalAlert.applicableRevenue} • Limite proporcional: {fiscalAlert.proportionalLimit}
-            </p>
-          </div>
-        )}
-
-        <div className="space-y-2">
-          <p className="text-xs font-medium text-zinc-600">Obrigações em aberto</p>
-          {openComplianceItems.length === 0 && (
-            <p className="text-sm text-zinc-600">Nenhuma obrigação aberta no momento.</p>
-          )}
-          {openComplianceItems.map((item) => (
-            <article key={item.id} className="rounded-lg border border-zinc-200 p-2 text-sm">
-              <p className="font-medium">
-                {item.type === "DAS_MONTHLY" ? "DAS mensal" : "Declaração anual"}
-              </p>
-              <p className="text-xs text-zinc-600">
-                Vencimento: {item.dueOn.slice(0, 10)}
-                {item.isOverdue ? " • Em atraso" : ""}
-              </p>
-              {item.description && <p className="text-xs">{item.description}</p>}
-              <button
-                type="button"
-                onClick={() => completeComplianceItem(item.id)}
-                disabled={complianceLoadingId === item.id}
-                className="mt-2 rounded-lg border border-zinc-300 px-2 py-1 text-xs"
-              >
-                {complianceLoadingId === item.id ? "Concluindo..." : "Marcar como concluída"}
-              </button>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="rounded-lg border border-zinc-200 p-3">
-        <h2 className="mb-2 text-sm font-semibold">Lançamentos no período</h2>
-        {entries.length === 0 && (
-          <p className="text-sm text-zinc-600">Nenhum lançamento encontrado para os filtros selecionados.</p>
-        )}
-        <ul className="space-y-2 text-sm">
-          {entries.map((entry) => (
-            <li key={entry.id} className="flex items-center justify-between rounded-lg bg-zinc-50 px-2 py-2">
-              <div>
-                <p>{entry.description || "Sem descrição"}</p>
-                <p className="text-xs text-zinc-500">{entry.occurredOn.slice(0, 10)}</p>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="space-y-6">
+          <form onSubmit={handleRefreshSummary} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+              <div className="grid flex-1 grid-cols-2 gap-3">
+                <FieldCompact name="from" label="Data inicial" type="date" value={period.from} onChange={(value) => setPeriod((prev) => ({ ...prev, from: value }))} />
+                <FieldCompact name="to" label="Data final" type="date" value={period.to} onChange={(value) => setPeriod((prev) => ({ ...prev, to: value }))} />
               </div>
-              <span className={entry.direction === "INCOME" ? "text-emerald-700" : "text-red-700"}>
-                {entry.direction === "INCOME" ? "+" : "-"}{entry.amount}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+              <button type="submit" disabled={loading} className="min-h-11 rounded-xl bg-slate-950 px-4 text-sm font-semibold text-white disabled:opacity-60">
+                {loading ? "Atualizando..." : "Atualizar"}
+              </button>
+            </div>
+          </form>
 
-      <button type="button" onClick={logout} className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm">
-        Sair
-      </button>
+          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="font-semibold text-slate-950">Lançamentos</h2>
+                <p className="mt-1 text-xs text-slate-500">{entries.length} registros no período</p>
+              </div>
+              <select
+                value={entriesDirection}
+                onChange={(event) => setEntriesDirection(event.target.value as "ALL" | "INCOME" | "EXPENSE")}
+                className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-600"
+                aria-label="Filtrar direção dos lançamentos"
+              >
+                <option value="ALL">Todos</option>
+                <option value="INCOME">Entradas</option>
+                <option value="EXPENSE">Saídas</option>
+              </select>
+            </div>
+            {entries.length === 0 ? (
+              <p className="px-5 py-10 text-center text-sm text-slate-500">Nenhum lançamento encontrado para os filtros selecionados.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[560px] text-left text-sm">
+                  <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                    <tr>
+                      <th className="px-5 py-3 font-semibold">Descrição</th>
+                      <th className="px-5 py-3 font-semibold">Data</th>
+                      <th className="px-5 py-3 text-right font-semibold">Valor</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {entries.map((entry) => (
+                      <tr key={entry.id} className="hover:bg-slate-50">
+                        <td className="px-5 py-3.5 font-medium text-slate-800">{entry.description || "Sem descrição"}</td>
+                        <td className="px-5 py-3.5 text-slate-500">{entry.occurredOn.slice(0, 10)}</td>
+                        <td className={`px-5 py-3.5 text-right font-semibold ${entry.direction === "INCOME" ? "text-emerald-700" : "text-red-700"}`}>
+                          {entry.direction === "INCOME" ? "+" : "-"}{entry.amount}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="mb-4">
+              <h2 className="font-semibold text-slate-950">Fiscal MEI</h2>
+              <p className="mt-1 text-xs text-slate-500">Limite e obrigações</p>
+            </div>
+            {fiscalAlert && (
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-sm text-slate-700">
+                  Status de limite:{" "}
+                  <strong className="text-slate-950">
+                    {fiscalAlert.status === "EXCEEDED" ? "Excedido" : fiscalAlert.status === "WARNING" ? "Alerta" : fiscalAlert.status === "OK" ? "OK" : "Sem regra"}
+                  </strong>
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Receita: {fiscalAlert.applicableRevenue} · Limite proporcional: {fiscalAlert.proportionalLimit}
+                </p>
+              </div>
+            )}
+            <div className="mt-4 space-y-3">
+              {openComplianceItems.length === 0 ? (
+                <p className="text-sm text-slate-500">Nenhuma obrigação aberta no momento.</p>
+              ) : openComplianceItems.map((item) => (
+                <article key={item.id} className="flex flex-col gap-3 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="font-semibold text-slate-800">{item.type === "DAS_MONTHLY" ? "DAS mensal" : "Declaração anual"}</p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Vencimento: {item.dueOn.slice(0, 10)}{item.isOverdue ? " · Em atraso" : ""}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => completeComplianceItem(item.id)}
+                    disabled={complianceLoadingId === item.id}
+                    className="min-h-10 rounded-lg border border-slate-300 px-3 text-xs font-semibold text-slate-700 disabled:opacity-60"
+                  >
+                    {complianceLoadingId === item.id ? "Concluindo..." : "Marcar concluída"}
+                  </button>
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <aside className="space-y-6">
+          <form onSubmit={submitQuickEntry} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div>
+              <h2 className="font-semibold text-slate-950">Novo lançamento</h2>
+              <p className="mt-1 text-xs text-slate-500">Entrada ou saída rápida</p>
+            </div>
+            <label className="block text-xs font-semibold text-slate-700">
+              Conta
+              <select name="accountId" required className="mt-2 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-600">
+                <option value="">Selecione</option>
+                {accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
+              </select>
+            </label>
+            <label className="block text-xs font-semibold text-slate-700">
+              Categoria
+              <select name="categoryId" required className="mt-2 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-600">
+                <option value="">Selecione</option>
+                {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+              </select>
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <FieldCompact name="amount" label="Valor" placeholder="0.00" />
+              <FieldCompact name="occurredOn" label="Data" type="date" defaultValue={period.to} />
+            </div>
+            <FieldCompact name="description" label="Descrição (opcional)" required={false} />
+            <button type="submit" disabled={quickLoading} className="min-h-11 w-full rounded-xl bg-emerald-600 text-sm font-semibold text-white disabled:opacity-60">
+              {quickLoading ? "Salvando..." : "Salvar lançamento"}
+            </button>
+          </form>
+
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="font-semibold text-slate-950">Assinaturas</h2>
+            <form onSubmit={createSubscription} className="mt-4 space-y-3">
+              <FieldCompact name="name" label="Nome" />
+              <div className="grid grid-cols-2 gap-3">
+                <FieldCompact name="startsAt" label="Início" type="date" defaultValue={period.from} />
+                <FieldCompact name="endsAt" label="Fim" type="date" required={false} />
+              </div>
+              <div className="space-y-2 rounded-xl border border-slate-200 p-3">
+                <p className="text-xs font-semibold text-slate-700">Capacidades</p>
+                {capabilities.map((capability) => (
+                  <label key={capability.code} className="flex items-start gap-2 text-xs text-slate-600">
+                    <input type="checkbox" name="capabilityCode" value={capability.code} className="mt-0.5" />
+                    <span>{capability.name}</span>
+                  </label>
+                ))}
+              </div>
+              <button type="submit" disabled={subscriptionLoading} className="min-h-11 w-full rounded-xl bg-slate-950 text-sm font-semibold text-white disabled:opacity-60">
+                {subscriptionLoading ? "Salvando..." : "Criar assinatura"}
+              </button>
+            </form>
+            <div className="mt-4 space-y-2">
+              {subscriptions.map((subscription) => (
+                <article key={subscription.id} className="rounded-xl border border-slate-200 p-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-semibold text-slate-800">{subscription.name}</p>
+                      <p className="mt-1 text-xs text-slate-500">{subscription.status}</p>
+                    </div>
+                    {subscription.status === "ACTIVE" && (
+                      <button
+                        type="button"
+                        onClick={() => cancelSubscription(subscription.id)}
+                        disabled={cancelingSubscriptionId === subscription.id}
+                        className="text-xs font-semibold text-red-700 disabled:opacity-60"
+                      >
+                        {cancelingSubscriptionId === subscription.id ? "Cancelando..." : "Cancelar"}
+                      </button>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        </aside>
+      </div>
     </section>
   );
 }

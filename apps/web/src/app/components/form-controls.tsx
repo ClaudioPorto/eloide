@@ -15,7 +15,7 @@ export function Field({
 }: FieldProps) {
   return (
     <div>
-      <label className="mb-1 block text-sm font-medium" htmlFor={name}>{label}</label>
+      <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor={name}>{label}</label>
       <input
         id={name}
         name={name}
@@ -23,7 +23,7 @@ export function Field({
         autoComplete={autoComplete}
         minLength={minLength}
         required
-        className="w-full rounded-lg border border-zinc-300 px-3 py-3"
+        className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-100"
       />
     </div>
   );
@@ -52,7 +52,7 @@ export function FieldCompact({
 }: FieldCompactProps) {
   return (
     <label className="block text-xs">
-      <span className="mb-1 block text-zinc-600">{label}</span>
+      <span className="mb-2 block font-semibold text-slate-700">{label}</span>
       <input
         name={name}
         type={type}
@@ -61,7 +61,7 @@ export function FieldCompact({
         {...(onChange && value !== undefined ? { value } : {})}
         {...(!onChange && defaultValue !== undefined ? { defaultValue } : {})}
         onChange={onChange ? (event) => onChange(event.target.value) : undefined}
-        className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+        className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 outline-none transition focus:border-emerald-600 focus:ring-3 focus:ring-emerald-100"
       />
     </label>
   );
@@ -69,9 +69,9 @@ export function FieldCompact({
 
 export function Card({ label, value }: { label: string; value: string }) {
   return (
-    <article className="rounded-lg border border-zinc-200 p-3">
-      <p className="text-xs text-zinc-500">{label}</p>
-      <p className="mt-1 text-lg font-semibold">{value}</p>
+    <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="mt-2 text-xl font-semibold text-slate-950">{value}</p>
     </article>
   );
 }
@@ -81,7 +81,7 @@ export function Submit({ loading, label }: { loading: boolean; label: string }) 
     <button
       type="submit"
       disabled={loading}
-      className="min-h-12 w-full rounded-lg bg-emerald-700 px-4 py-3 font-semibold text-white disabled:opacity-60"
+      className="min-h-12 w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
     >
       {loading ? "Aguarde..." : label}
     </button>
