@@ -19,13 +19,14 @@ export function FinancialPage() {
   async function submitEntry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!session) return;
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     try {
       await request(`/mobile/companies/${session.companyId}/quick-entry`, {
         method: "POST",
         body: JSON.stringify(Object.fromEntries(form)),
       });
-      event.currentTarget.reset();
+      formElement.reset();
       await refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Erro ao criar lançamento.");
@@ -35,13 +36,14 @@ export function FinancialPage() {
   async function submitAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!session) return;
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     try {
       await request(`/financial/companies/${session.companyId}/accounts`, {
         method: "POST",
         body: JSON.stringify({ name: form.get("accountName"), type: form.get("accountType") }),
       });
-      event.currentTarget.reset();
+      formElement.reset();
       await refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Erro ao criar conta.");
@@ -51,13 +53,14 @@ export function FinancialPage() {
   async function submitCategory(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!session) return;
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     try {
       await request(`/financial/companies/${session.companyId}/categories`, {
         method: "POST",
         body: JSON.stringify({ name: form.get("categoryName"), direction: form.get("categoryDirection") }),
       });
-      event.currentTarget.reset();
+      formElement.reset();
       await refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Erro ao criar categoria.");

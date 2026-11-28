@@ -13,7 +13,8 @@ export function BillingPage() {
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!session) return;
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     try {
       await request("/billing/tenant/subscriptions", {
         method: "POST",
@@ -24,7 +25,7 @@ export function BillingPage() {
           capabilityCodes: form.getAll("capabilityCode"),
         }),
       });
-      event.currentTarget.reset();
+      formElement.reset();
       await refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Erro ao criar assinatura.");
