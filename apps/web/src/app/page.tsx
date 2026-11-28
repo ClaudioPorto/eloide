@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
   AuthSection,
   DashboardBootstrapSection,
@@ -9,6 +9,7 @@ import {
 } from "./components/sections";
 import {
   Capability,
+  BusinessProfile,
   ComplianceItem,
   FinancialEntry,
   FiscalLimitAlert,
@@ -84,6 +85,25 @@ export default function Home() {
   const [entriesDirection, setEntriesDirection] = useState<"ALL" | "INCOME" | "EXPENSE">("ALL");
   const [activeSection, setActiveSection] = useState<DashboardSectionId>("overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [profiles, setProfiles] = useState<BusinessProfile[]>([]);
+  const [enterpriseSummary, setEnterpriseSummary] = useState<Array<{
+    id: string;
+    name: string;
+    companies: Array<{ id: string; name: string; establishments: Array<{ id: string; name: string }> }>;
+  }>>([]);
+  const [profileDirty, setProfileDirty] = useState(false);
+
+  useEffect(() => {
+    if (!profileDirty) {
+      return;
+    }
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [profileDirty]);
 
   async function api(
     path: string,
@@ -103,6 +123,9 @@ export default function Home() {
     if (response.status === 401 && step !== "auth") {
       persistSession(null);
       setSummary(null);
+      setProfiles([]);
+      setEnterpriseSummary([]);
+      setProfileDirty(false);
       setStep("auth");
       setMode("login");
       setError("Sua sessão expirou. Entre novamente.");
@@ -144,6 +167,8 @@ export default function Home() {
       nextFiscalAlert,
       nextOpenCompliance,
       nextEntries,
+      nextEnterprise,
+      nextProfiles,
     ] = await Promise.all([
       api(
         `/mobile/companies/${nextSession.companyId}/summary?from=${range.from}&to=${range.to}`,
@@ -161,6 +186,8 @@ export default function Home() {
         {},
         nextSession,
       ),
+      api("/enterprise", {}, nextSession),
+      api(`/enterprise/companies/${nextSession.companyId}/profiles`, {}, nextSession),
     ]);
     setSummary(nextSummary);
     setAccounts(nextAccounts);
@@ -170,6 +197,8 @@ export default function Home() {
     setFiscalAlert(nextFiscalAlert);
     setOpenComplianceItems(nextOpenCompliance);
     setEntries(nextEntries);
+    setEnterpriseSummary(nextEnterprise);
+    setProfiles(nextProfiles);
   }
 
   async function authenticate(event: FormEvent<HTMLFormElement>) {
@@ -181,7 +210,13 @@ export default function Home() {
     try {
       if (mode === "register") {
         const tenantName = String(form.get("tenantName")).trim();
+        const organizationName = String(form.get("organizationName") || tenantName).trim();
+        const companyName = String(form.get("companyName") || tenantName).trim();
+        const establishmentName = String(form.get("establishmentName") || tenantName).trim();
         const selectedLegalNature = String(form.get("legalNature")) as SupportedLegalNature;
+        if (!tenantName || !organizationName || !companyName || !establishmentName) {
+          throw new Error("Preencha tenant, organização, empresa e estabelecimento.");
+        }
         const body = await api("/auth/register", {
           method: "POST",
           body: JSON.stringify({
@@ -197,9 +232,9 @@ export default function Home() {
           {
             method: "POST",
             body: JSON.stringify({
-              organizationName: tenantName,
-              companyName: tenantName,
-              establishmentName: tenantName,
+              organizationName,
+              companyName,
+              establishmentName,
             }),
           },
           {
@@ -251,6 +286,29 @@ export default function Home() {
     setError("");
     setLoading(true);
     const form = new FormData(event.currentTarget);
+    const validFrom = String(form.get("validFrom") ?? "");
+    const validTo = String(form.get("validTo") ?? "");
+    if (!validFrom) {
+      setError("Informe o início da vigência.");
+      setLoading(false);
+      return;
+    }
+    if (validTo && validTo < validFrom) {
+      setError("A vigência final não pode anteceder a vigência inicial.");
+      setLoading(false);
+      return;
+    }
+    const overlaps = profiles.some((profile) => {
+      const profileFrom = profile.validFrom.slice(0, 10);
+      const profileTo = profile.validTo?.slice(0, 10) ?? "9999-12-31";
+      const newTo = validTo || "9999-12-31";
+      return validFrom <= profileTo && newTo >= profileFrom;
+    });
+    if (overlaps) {
+      setError("A vigência informada sobrepõe um perfil já cadastrado.");
+      setLoading(false);
+      return;
+    }
     try {
       await api(
         `/enterprise/companies/${session.companyId}/profiles`,
@@ -262,13 +320,15 @@ export default function Home() {
             officialSizeCode: "MEI",
             taxRegimeCode: "SIMPLES_NACIONAL",
             taxSystemCode: "SIMEI",
-            validFrom: form.get("validFrom"),
+            validFrom,
+            ...(validTo ? { validTo } : {}),
           }),
         },
         session,
       );
       await refreshDashboardData(session, defaultPeriod);
       setPeriod(defaultPeriod);
+      setProfileDirty(false);
       setStep("dashboard");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Erro ao salvar perfil.");
@@ -437,6 +497,9 @@ export default function Home() {
     setFiscalAlert(null);
     setOpenComplianceItems([]);
     setEntries([]);
+    setProfiles([]);
+    setEnterpriseSummary([]);
+    setProfileDirty(false);
     setStep("auth");
     setMode("login");
     setError("");
@@ -587,6 +650,8 @@ export default function Home() {
                   complianceLoadingId={complianceLoadingId}
                   entries={entries}
                   logout={logout}
+                  profiles={profiles}
+                  enterpriseSummary={enterpriseSummary}
                 />
               ) : (
                 <DashboardBootstrapSection
@@ -650,7 +715,13 @@ export default function Home() {
                 />
               )}
               {step === "profile" && (
-                <ProfileSection loading={loading} createProfile={createProfile} />
+                <ProfileSection
+                  loading={loading}
+                  createProfile={createProfile}
+                  profiles={profiles}
+                  dirty={profileDirty}
+                  setDirty={setProfileDirty}
+                />
               )}
             </section>
           </div>

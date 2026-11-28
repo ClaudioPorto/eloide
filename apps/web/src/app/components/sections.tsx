@@ -2,6 +2,7 @@ import { FormEvent } from "react";
 import { Card, Field, FieldCompact, Submit } from "./form-controls";
 import {
   Capability,
+  BusinessProfile,
   ComplianceItem,
   FinancialEntry,
   FiscalLimitAlert,
@@ -48,7 +49,12 @@ export function AuthSection({
         {mode === "register" && (
           <>
             <Field name="displayName" label="Seu nome" autoComplete="name" />
-            <Field name="tenantName" label="Nome do ambiente" />
+            <Field name="tenantName" label="Tenant" />
+            <div className="grid gap-3 sm:grid-cols-3">
+              <Field name="organizationName" label="Organização" />
+              <Field name="companyName" label="Empresa" />
+              <Field name="establishmentName" label="Estabelecimento" />
+            </div>
           </>
         )}
         <Field name="email" label="E-mail" type="email" autoComplete="email" />
@@ -87,12 +93,24 @@ export function AuthSection({
 export function ProfileSection({
   loading,
   createProfile,
+  profiles,
+  dirty,
+  setDirty,
 }: {
   loading: boolean;
   createProfile: (event: FormEvent<HTMLFormElement>) => Promise<void>;
+  profiles: BusinessProfile[];
+  dirty: boolean;
+  setDirty: (dirty: boolean) => void;
 }) {
   return (
-    <form onSubmit={createProfile} className="space-y-4">
+    <form onSubmit={createProfile} onChange={() => setDirty(true)} className="space-y-4">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <p className="text-sm font-semibold text-slate-800">Etapa 2 de 2 · Perfil empresarial</p>
+        <p className="mt-1 text-xs leading-5 text-slate-500">
+          Defina a vigência inicial. O sistema preservará períodos anteriores e impedirá sobreposição.
+        </p>
+      </div>
       <div>
         <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="validFrom">Início da vigência</label>
         <input
@@ -103,9 +121,35 @@ export function ProfileSection({
           className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-100"
         />
       </div>
+      <div>
+        <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="validTo">Fim da vigência (opcional)</label>
+        <input
+          id="validTo"
+          name="validTo"
+          type="date"
+          onChange={() => setDirty(true)}
+          className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-100"
+        />
+      </div>
       <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
         Perfil inicial: MEI, SIMEI e Simples Nacional.
       </div>
+      {dirty && (
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          Existem alterações ainda não salvas.
+        </p>
+      )}
+      {profiles.length > 0 && (
+        <div className="space-y-2 rounded-xl border border-slate-200 p-4">
+          <p className="text-sm font-semibold text-slate-800">Perfis cadastrados</p>
+          {profiles.map((profile) => (
+            <p key={profile.id} className="text-xs text-slate-600">
+              {profile.qualificationCode} · {profile.validFrom.slice(0, 10)}
+              {profile.validTo ? ` até ${profile.validTo.slice(0, 10)}` : " em aberto"}
+            </p>
+          ))}
+        </div>
+      )}
       <Submit loading={loading} label="Salvar perfil" />
     </form>
   );
@@ -164,6 +208,12 @@ type DashboardSectionProps = {
   complianceLoadingId: string;
   entries: FinancialEntry[];
   logout: () => void;
+  profiles: BusinessProfile[];
+  enterpriseSummary: Array<{
+    id: string;
+    name: string;
+    companies: Array<{ id: string; name: string; establishments: Array<{ id: string; name: string }> }>;
+  }>;
 };
 
 export function DashboardSection({
@@ -190,6 +240,8 @@ export function DashboardSection({
   complianceLoadingId,
   entries,
   logout,
+  profiles,
+  enterpriseSummary,
 }: DashboardSectionProps) {
   return (
     <section id="overview" className="scroll-mt-20 space-y-6">
@@ -385,7 +437,32 @@ export function DashboardSection({
           </section>
           <section id="configuration" className="scroll-mt-20 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="font-semibold text-slate-950">Configuração da conta</h2>
-            <p className="mt-1 text-sm text-slate-500">Sessão ativa neste ambiente Eloide MEI.</p>
+            <div className="mt-3 space-y-3">
+              {enterpriseSummary.map((organization) => (
+                <div key={organization.id} className="rounded-xl border border-slate-200 p-3">
+                  <p className="text-sm font-semibold text-slate-800">Organização: {organization.name}</p>
+                  {organization.companies.map((company) => (
+                    <div key={company.id} className="mt-2 text-xs text-slate-600">
+                      <p>Empresa: {company.name}</p>
+                      {company.establishments.map((establishment) => (
+                        <p key={establishment.id}>Estabelecimento: {establishment.name}</p>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              ))}
+              {profiles.length > 0 && (
+                <div className="rounded-xl border border-slate-200 p-3">
+                  <p className="text-sm font-semibold text-slate-800">Perfil empresarial vigente</p>
+                  {profiles.map((profile) => (
+                    <p key={profile.id} className="mt-1 text-xs text-slate-600">
+                      MEI · SIMEI · {profile.validFrom.slice(0, 10)}
+                      {profile.validTo ? ` até ${profile.validTo.slice(0, 10)}` : " em aberto"}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </div>
             <button
               type="button"
               onClick={logout}

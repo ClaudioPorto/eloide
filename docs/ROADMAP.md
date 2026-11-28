@@ -53,11 +53,11 @@ Gate: todos os fluxos críticos utilizáveis em desktop e 360 px, com autorizaç
 Critérios: navegação no desktop e em 360 px sem rolagem horizontal; nenhum atalho funcional depende de hover.
 
 ### WEB-02 — Conta, perfil e onboarding
-- [ ] WEB-02.1 Fluxo completo de cadastro, login, validação de credenciais e recuperação visual de erros.
-- [ ] WEB-02.2 Onboarding guiado para tenant, organização, empresa, estabelecimento e perfil MEI.
-- [ ] WEB-02.3 Resumo das informações cadastradas e edição controlada do perfil temporal.
-- [ ] WEB-02.4 Impedimento de avanço quando dados obrigatórios ou vigências estiverem inválidas.
-- [ ] WEB-02.5 Aviso claro sobre dados não persistidos ao sair de formulários de várias etapas.
+- [x] WEB-02.1 Fluxo completo de cadastro, login, validação de credenciais e recuperação visual de erros.
+- [x] WEB-02.2 Onboarding guiado para tenant, organização, empresa, estabelecimento e perfil MEI.
+- [x] WEB-02.3 Resumo das informações cadastradas e edição controlada do perfil temporal.
+- [x] WEB-02.4 Impedimento de avanço quando dados obrigatórios ou vigências estiverem inválidas.
+- [x] WEB-02.5 Aviso claro sobre dados não persistidos ao sair de formulários de várias etapas.
 
 Critérios: provisionamento continua não duplicando estruturas; mudança de perfil preserva histórico e vigências sem sobreposição.
 

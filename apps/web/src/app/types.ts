@@ -61,3 +61,15 @@ export type FinancialEntry = {
   occurredOn: string;
   description: string | null;
 };
+
+export type BusinessProfile = {
+  id: string;
+  legalNatureCode: string;
+  qualificationCode: string;
+  officialSizeCode: string;
+  taxRegimeCode: string;
+  taxSystemCode: string;
+  economicActivityCode: string | null;
+  validFrom: string;
+  validTo: string | null;
+};
