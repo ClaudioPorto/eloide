@@ -11,6 +11,16 @@ Web Next.js/TypeScript, API NestJS REST/OpenAPI, PostgreSQL/Prisma, Flutter/Dart
 - Billing: contratos e direitos de utilização.
 - Verticais: módulos especializados futuros, sem dependência inversa do Core.
 
+## Organização do frontend web
+
+- `src/app`: apenas rotas, layouts e composição das páginas do Next.js.
+- `src/features`: regras e interfaces agrupadas por domínio (auth, financeiro, fiscal, assinatura, configuração, sessão e administração).
+- `src/components`: componentes visuais compartilhados e shells transversais.
+- `src/domain`: contratos e tipos do domínio consumidos pelo frontend.
+- `src/lib`: infraestrutura compartilhada, como cliente HTTP e persistência de sessão.
+
+Cada módulo administrativo possui rota própria. Providers concentram estado transversal; páginas coordenam componentes do módulo sem incorporar chamadas diretas compartilhadas entre domínios.
+
 ## Dados e segurança
 Tenant → Organization → Company → Establishment. Membership associa identidade a escopos autorizados. Entidades empresariais incluem tenant_id; chaves compostas impedem referências cruzadas. RLS como defesa adicional, com papel de aplicação sem bypass e contexto transacional testado. Acesso negado por padrão. CNPJ tratado como texto, sem pressupor formato exclusivamente numérico.
 

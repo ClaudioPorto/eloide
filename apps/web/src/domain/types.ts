@@ -1,5 +1,4 @@
 export type SupportedLegalNature = "MEI";
-export type Step = "auth" | "profile" | "dashboard";
 
 export type Session = {
   accessToken: string;
