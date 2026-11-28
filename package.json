@@ -21,7 +21,13 @@
     "db:migrate:dev": "npm run db:migrate:dev --workspace=api",
     "db:migrate:deploy": "npm run db:migrate:deploy --workspace=api",
     "db:generate": "npm run db:generate --workspace=api",
-    "db:status": "npm run db:status --workspace=api"
+    "db:status": "npm run db:status --workspace=api",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "docker:reset": "docker compose down -v",
+    "ops:backup:create": "bash ./scripts/backup-create.sh",
+    "ops:backup:verify-restore": "bash ./scripts/backup-verify-restore.sh"
   },
   "engines": {
     "node": ">=22.22.0",

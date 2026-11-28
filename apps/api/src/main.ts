@@ -3,6 +3,10 @@ import { AppModule } from './app.module.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.PORT ?? 3000);
+  app.enableCors({
+    origin: process.env.WEB_ORIGIN ?? '*',
+    methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+  });
+  await app.listen(process.env.API_PORT ?? process.env.PORT ?? 3001);
 }
 await bootstrap();

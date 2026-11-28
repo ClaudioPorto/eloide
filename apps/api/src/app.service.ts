@@ -1,8 +1,20 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { PrismaService } from './prisma/prisma.service.js';
 
 @Injectable()
 export class AppService {
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+
   getHello(): string {
     return 'Hello World!';
+  }
+
+  health() {
+    return { status: 'ok' as const };
+  }
+
+  async readiness() {
+    await this.prisma.$queryRaw`SELECT 1`;
+    return { status: 'ready' as const };
   }
 }

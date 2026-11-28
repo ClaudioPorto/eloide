@@ -9,7 +9,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-eloide}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eloide_dev_password}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "0.0.0.0:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - eloide_postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -22,6 +22,62 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-eloide}:${POSTGRES_PASSWORD:-eloide_dev_password}@postgres:5432/${POSTGRES_DB:-eloide}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-eloide-docker-test-secret-change-for-production}
+      API_PORT: 3001
+      WEB_ORIGIN: ${WEB_ORIGIN:-*}
+    ports:
+      - "0.0.0.0:${API_PORT:-3001}:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
+    restart: unless-stopped
+    ports:
+      - "0.0.0.0:${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
 
 volumes:
   eloide_postgres_data:
