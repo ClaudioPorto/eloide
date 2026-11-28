@@ -26,6 +26,14 @@ export type Summary = {
 };
 
 export type Option = { id: string; name: string };
+export type FinancialAccount = Option & {
+  type: "CASH" | "BANK" | "CARD" | "OTHER";
+  archivedAt: string | null;
+};
+export type FinancialCategory = Option & {
+  direction: "INCOME" | "EXPENSE";
+  archivedAt: string | null;
+};
 export type Capability = { code: string; name: string };
 
 export type Subscription = {

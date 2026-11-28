@@ -72,6 +72,24 @@ export class FinancialController {
     return this.financial.archiveAccount(request.tenantId!, companyId, accountId);
   }
 
+  @Patch('companies/:companyId/accounts/:accountId')
+  @UseGuards(TenantRoleGuard, CapabilityGuard)
+  @RequireCapability('financial.write')
+  updateAccount(
+    @Req() request: AuthRequest,
+    @Param('companyId') companyId: string,
+    @Param('accountId') accountId: string,
+    @Body() body: { name: string; type: FinancialAccountType },
+  ) {
+    return this.financial.updateAccount({
+      tenantId: request.tenantId!,
+      companyId,
+      accountId,
+      name: body.name,
+      type: body.type,
+    });
+  }
+
   @Get('companies/:companyId/categories')
   @UseGuards(CapabilityGuard)
   @RequireCapability('financial.read')
@@ -335,5 +353,23 @@ export class FinancialController {
     @Param('categoryId') categoryId: string,
   ) {
     return this.financial.archiveCategory(request.tenantId!, companyId, categoryId);
+  }
+
+  @Patch('companies/:companyId/categories/:categoryId')
+  @UseGuards(TenantRoleGuard, CapabilityGuard)
+  @RequireCapability('financial.write')
+  updateCategory(
+    @Req() request: AuthRequest,
+    @Param('companyId') companyId: string,
+    @Param('categoryId') categoryId: string,
+    @Body() body: { name: string; direction: FinancialCategoryDirection },
+  ) {
+    return this.financial.updateCategory({
+      tenantId: request.tenantId!,
+      companyId,
+      categoryId,
+      name: body.name,
+      direction: body.direction,
+    });
   }
 }

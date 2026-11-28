@@ -1,12 +1,13 @@
-import { FormEvent } from "react";
+import { FormEvent, useState } from "react";
 import { Card, Field, FieldCompact, Submit } from "./form-controls";
 import {
   Capability,
+  FinancialAccount,
+  FinancialCategory,
   BusinessProfile,
   ComplianceItem,
   FinancialEntry,
   FiscalLimitAlert,
-  Option,
   Subscription,
   Summary,
 } from "../types";
@@ -194,8 +195,14 @@ type DashboardSectionProps = {
   setEntriesDirection: (value: "ALL" | "INCOME" | "EXPENSE") => void;
   submitQuickEntry: (event: FormEvent<HTMLFormElement>) => Promise<void>;
   quickLoading: boolean;
-  accounts: Option[];
-  categories: Option[];
+  accounts: FinancialAccount[];
+  categories: FinancialCategory[];
+  createAccount: (event: FormEvent<HTMLFormElement>) => Promise<void>;
+  updateAccount: (event: FormEvent<HTMLFormElement>, accountId: string) => Promise<void>;
+  archiveAccount: (accountId: string) => Promise<void>;
+  createCategory: (event: FormEvent<HTMLFormElement>) => Promise<void>;
+  updateCategory: (event: FormEvent<HTMLFormElement>, categoryId: string) => Promise<void>;
+  archiveCategory: (categoryId: string) => Promise<void>;
   createSubscription: (event: FormEvent<HTMLFormElement>) => Promise<void>;
   subscriptionLoading: boolean;
   capabilities: Capability[];
@@ -228,6 +235,12 @@ export function DashboardSection({
   quickLoading,
   accounts,
   categories,
+  createAccount,
+  updateAccount,
+  archiveAccount,
+  createCategory,
+  updateCategory,
+  archiveCategory,
   createSubscription,
   subscriptionLoading,
   capabilities,
@@ -243,6 +256,11 @@ export function DashboardSection({
   profiles,
   enterpriseSummary,
 }: DashboardSectionProps) {
+  const [editingAccountId, setEditingAccountId] = useState("");
+  const [editingCategoryId, setEditingCategoryId] = useState("");
+  const [accountSearch, setAccountSearch] = useState("");
+  const [categorySearch, setCategorySearch] = useState("");
+  const [includeArchived, setIncludeArchived] = useState(true);
   return (
     <section id="overview" className="scroll-mt-20 space-y-6">
       <div>
@@ -371,14 +389,14 @@ export function DashboardSection({
               Conta
               <select name="accountId" required className="mt-2 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-600">
                 <option value="">Selecione</option>
-                {accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
+                {accounts.filter((account) => !account.archivedAt).map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
               </select>
             </label>
             <label className="block text-xs font-semibold text-slate-700">
               Categoria
               <select name="categoryId" required className="mt-2 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-600">
                 <option value="">Selecione</option>
-                {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+                {categories.filter((category) => !category.archivedAt).map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
               </select>
             </label>
             <div className="grid grid-cols-2 gap-3">
@@ -463,6 +481,121 @@ export function DashboardSection({
                 </div>
               )}
             </div>
+
+            <div className="mt-5 border-t border-slate-200 pt-5">
+              <h3 className="font-semibold text-slate-950">Contas financeiras</h3>
+              <form onSubmit={createAccount} className="mt-3 grid gap-2 sm:grid-cols-[1fr_130px_auto] sm:items-end">
+                <FieldCompact name="accountName" label="Nome da conta" />
+                <label className="block text-xs font-semibold text-slate-700">
+                  Tipo
+                  <select name="accountType" className="mt-2 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm">
+                    <option value="BANK">Banco</option>
+                    <option value="CASH">Caixa</option>
+                    <option value="CARD">Cartão</option>
+                    <option value="OTHER">Outro</option>
+                  </select>
+                </label>
+                <button type="submit" className="min-h-11 rounded-xl bg-slate-950 px-3 text-sm font-semibold text-white">Adicionar</button>
+              </form>
+              <FieldCompact name="accountFilter" label="Buscar conta" placeholder="Nome da conta" required={false} value={accountSearch} onChange={setAccountSearch} />
+              <div className="mt-3 space-y-2">
+                {accounts
+                  .filter((account) => (includeArchived || !account.archivedAt))
+                  .filter((account) => account.name.toLowerCase().includes(accountSearch.toLowerCase()))
+                  .map((account) => (
+                    <article key={account.id} className="rounded-xl border border-slate-200 p-3">
+                      {editingAccountId === account.id ? (
+                        <form onSubmit={(event) => updateAccount(event, account.id)} className="grid gap-2 sm:grid-cols-[1fr_130px_auto] sm:items-end">
+                          <FieldCompact name="name" label="Nome" defaultValue={account.name} />
+                          <label className="block text-xs font-semibold text-slate-700">
+                            Tipo
+                            <select name="type" defaultValue={account.type} className="mt-2 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm">
+                              <option value="BANK">Banco</option>
+                              <option value="CASH">Caixa</option>
+                              <option value="CARD">Cartão</option>
+                              <option value="OTHER">Outro</option>
+                            </select>
+                          </label>
+                          <button type="submit" className="min-h-11 rounded-xl bg-emerald-600 px-3 text-sm font-semibold text-white">Salvar</button>
+                        </form>
+                      ) : (
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <p className="text-sm font-semibold text-slate-800">{account.name}</p>
+                            <p className="mt-1 text-xs text-slate-500">
+                              {account.type}{account.archivedAt ? " · Arquivada" : " · Ativa"}
+                            </p>
+                          </div>
+                          {!account.archivedAt && (
+                            <div className="flex gap-3 text-xs font-semibold">
+                              <button type="button" onClick={() => setEditingAccountId(account.id)} className="text-slate-700">Editar</button>
+                              <button type="button" onClick={() => archiveAccount(account.id)} className="text-red-700">Arquivar</button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </article>
+                  ))}
+              </div>
+            </div>
+
+            <div className="mt-5 border-t border-slate-200 pt-5">
+              <h3 className="font-semibold text-slate-950">Categorias financeiras</h3>
+              <form onSubmit={createCategory} className="mt-3 grid gap-2 sm:grid-cols-[1fr_130px_auto] sm:items-end">
+                <FieldCompact name="categoryName" label="Nome da categoria" />
+                <label className="block text-xs font-semibold text-slate-700">
+                  Direção
+                  <select name="categoryDirection" className="mt-2 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm">
+                    <option value="INCOME">Entrada</option>
+                    <option value="EXPENSE">Saída</option>
+                  </select>
+                </label>
+                <button type="submit" className="min-h-11 rounded-xl bg-slate-950 px-3 text-sm font-semibold text-white">Adicionar</button>
+              </form>
+              <FieldCompact name="categoryFilter" label="Buscar categoria" placeholder="Nome da categoria" required={false} value={categorySearch} onChange={setCategorySearch} />
+              <div className="mt-3 space-y-2">
+                {categories
+                  .filter((category) => (includeArchived || !category.archivedAt))
+                  .filter((category) => category.name.toLowerCase().includes(categorySearch.toLowerCase()))
+                  .map((category) => (
+                    <article key={category.id} className="rounded-xl border border-slate-200 p-3">
+                      {editingCategoryId === category.id ? (
+                        <form onSubmit={(event) => updateCategory(event, category.id)} className="grid gap-2 sm:grid-cols-[1fr_130px_auto] sm:items-end">
+                          <FieldCompact name="name" label="Nome" defaultValue={category.name} />
+                          <label className="block text-xs font-semibold text-slate-700">
+                            Direção
+                            <select name="direction" defaultValue={category.direction} className="mt-2 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm">
+                              <option value="INCOME">Entrada</option>
+                              <option value="EXPENSE">Saída</option>
+                            </select>
+                          </label>
+                          <button type="submit" className="min-h-11 rounded-xl bg-emerald-600 px-3 text-sm font-semibold text-white">Salvar</button>
+                        </form>
+                      ) : (
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <p className="text-sm font-semibold text-slate-800">{category.name}</p>
+                            <p className="mt-1 text-xs text-slate-500">
+                              {category.direction === "INCOME" ? "Entrada" : "Saída"}{category.archivedAt ? " · Arquivada" : " · Ativa"}
+                            </p>
+                          </div>
+                          {!category.archivedAt && (
+                            <div className="flex gap-3 text-xs font-semibold">
+                              <button type="button" onClick={() => setEditingCategoryId(category.id)} className="text-slate-700">Editar</button>
+                              <button type="button" onClick={() => archiveCategory(category.id)} className="text-red-700">Arquivar</button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </article>
+                  ))}
+              </div>
+            </div>
+
+            <label className="mt-4 flex items-center gap-2 text-xs font-semibold text-slate-700">
+              <input type="checkbox" checked={includeArchived} onChange={(event) => setIncludeArchived(event.target.checked)} />
+              Mostrar registros arquivados
+            </label>
             <button
               type="button"
               onClick={logout}

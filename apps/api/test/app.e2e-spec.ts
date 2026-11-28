@@ -207,10 +207,20 @@ describe('AppController (e2e)', () => {
     const accountId = accountCreated.body.id as string;
 
     await request(app.getHttpServer())
+      .patch(`/financial/companies/${companyId}/accounts/${accountId}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .set('X-Tenant-Id', tenantId)
+      .send({ name: 'Conta Corrente', type: 'BANK' })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.name).toBe('Conta Corrente');
+      });
+
+    await request(app.getHttpServer())
       .post(`/financial/companies/${companyId}/accounts`)
       .set('Authorization', `Bearer ${accessToken}`)
       .set('X-Tenant-Id', tenantId)
-      .send({ name: 'Conta Principal', type: 'BANK' })
+      .send({ name: 'Conta Corrente', type: 'BANK' })
       .expect(409);
 
     const incomeCategoryId = (
@@ -231,6 +241,16 @@ describe('AppController (e2e)', () => {
         .expect(201)
     ).body.id as string;
 
+    await request(app.getHttpServer())
+      .patch(`/financial/companies/${companyId}/categories/${expenseCategoryId}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .set('X-Tenant-Id', tenantId)
+      .send({ name: 'Custos Gerais', direction: 'EXPENSE' })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.name).toBe('Custos Gerais');
+      });
+
     const entryCreated = await request(app.getHttpServer())
       .post(`/financial/companies/${companyId}/entries`)
       .set('Authorization', `Bearer ${accessToken}`)
@@ -244,6 +264,18 @@ describe('AppController (e2e)', () => {
       })
       .expect(201);
     const entryId = entryCreated.body.id as string;
+
+    await request(app.getHttpServer())
+      .patch(`/financial/companies/${companyId}/accounts/${accountId}/archive`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .set('X-Tenant-Id', tenantId)
+      .expect(409);
+
+    await request(app.getHttpServer())
+      .patch(`/financial/companies/${companyId}/categories/${incomeCategoryId}/archive`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .set('X-Tenant-Id', tenantId)
+      .expect(409);
 
     await request(app.getHttpServer())
       .post(`/financial/companies/${companyId}/entries`)
@@ -673,7 +705,7 @@ describe('AppController (e2e)', () => {
       .patch(`/financial/companies/${companyId}/accounts/${accountId}/archive`)
       .set('Authorization', `Bearer ${accessToken}`)
       .set('X-Tenant-Id', tenantId)
-      .expect(200);
+      .expect(409);
 
     await request(app.getHttpServer())
       .get(`/financial/companies/${companyId}/accounts`)
@@ -681,7 +713,7 @@ describe('AppController (e2e)', () => {
       .set('X-Tenant-Id', tenantId)
       .expect(200)
       .expect(({ body }) => {
-        expect(body).toHaveLength(0);
+        expect(body).toHaveLength(1);
       });
 
     await request(app.getHttpServer())
@@ -691,14 +723,14 @@ describe('AppController (e2e)', () => {
       .expect(200)
       .expect(({ body }) => {
         expect(body).toHaveLength(1);
-        expect(body[0].archivedAt).not.toBeNull();
+        expect(body[0].archivedAt).toBeNull();
       });
 
     await request(app.getHttpServer())
       .patch(`/financial/companies/${companyId}/categories/${incomeCategoryId}/archive`)
       .set('Authorization', `Bearer ${accessToken}`)
       .set('X-Tenant-Id', tenantId)
-      .expect(200);
+      .expect(409);
 
     await request(app.getHttpServer())
       .post('/enterprise/provision')

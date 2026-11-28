@@ -62,11 +62,11 @@ Critérios: navegação no desktop e em 360 px sem rolagem horizontal; nenhum at
 Critérios: provisionamento continua não duplicando estruturas; mudança de perfil preserva histórico e vigências sem sobreposição.
 
 ### WEB-03 — Contas e categorias financeiras
-- [ ] WEB-03.1 Listagem paginada ou incremental de contas e categorias por empresa.
-- [ ] WEB-03.2 Cadastro, consulta, edição e arquivamento de contas e categorias.
-- [ ] WEB-03.3 Filtros por tipo, situação e busca textual com estado vazio.
-- [ ] WEB-03.4 Proteção contra exclusão destrutiva de registros usados em lançamentos.
-- [ ] WEB-03.5 Confirmação de arquivamento e indicação clara de histórico preservado.
+- [x] WEB-03.1 Listagem paginada ou incremental de contas e categorias por empresa.
+- [x] WEB-03.2 Cadastro, consulta, edição e arquivamento de contas e categorias.
+- [x] WEB-03.3 Filtros por tipo, situação e busca textual com estado vazio.
+- [x] WEB-03.4 Proteção contra exclusão destrutiva de registros usados em lançamentos.
+- [x] WEB-03.5 Confirmação de arquivamento e indicação clara de histórico preservado.
 
 Critérios: somente a empresa autorizada acessa dados; arquivar não altera lançamentos históricos.
 

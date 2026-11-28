@@ -10,10 +10,11 @@ import {
 import {
   Capability,
   BusinessProfile,
+  FinancialAccount,
+  FinancialCategory,
   ComplianceItem,
   FinancialEntry,
   FiscalLimitAlert,
-  Option,
   Session,
   Step,
   Subscription,
@@ -71,8 +72,8 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [period, setPeriod] = useState(defaultPeriod);
-  const [accounts, setAccounts] = useState<Option[]>([]);
-  const [categories, setCategories] = useState<Option[]>([]);
+  const [accounts, setAccounts] = useState<FinancialAccount[]>([]);
+  const [categories, setCategories] = useState<FinancialCategory[]>([]);
   const [quickLoading, setQuickLoading] = useState(false);
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [capabilities, setCapabilities] = useState<Capability[]>([]);
@@ -175,8 +176,8 @@ export default function Home() {
         {},
         nextSession,
       ) as Promise<Summary>,
-      api(`/financial/companies/${nextSession.companyId}/accounts`, {}, nextSession),
-      api(`/financial/companies/${nextSession.companyId}/categories`, {}, nextSession),
+      api(`/financial/companies/${nextSession.companyId}/accounts?includeArchived=true`, {}, nextSession),
+      api(`/financial/companies/${nextSession.companyId}/categories?includeArchived=true`, {}, nextSession),
       api("/billing/tenant/subscriptions", {}, nextSession),
       api("/platform/capabilities", {}, { accessToken: nextSession.accessToken }),
       api(`/fiscal/companies/${nextSession.companyId}/limit-alert?from=${range.from}&to=${range.to}`, {}, nextSession),
@@ -365,6 +366,120 @@ export default function Home() {
       setError(cause instanceof Error ? cause.message : "Erro ao carregar painel.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function createAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!session) return;
+    setError("");
+    const form = new FormData(event.currentTarget);
+    try {
+      await api(
+        `/financial/companies/${session.companyId}/accounts`,
+        {
+          method: "POST",
+          body: JSON.stringify({ name: form.get("accountName"), type: form.get("accountType") }),
+        },
+        session,
+      );
+      await refreshDashboardData(session, period);
+      event.currentTarget.reset();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Erro ao criar conta.");
+    }
+  }
+
+  async function updateAccount(event: FormEvent<HTMLFormElement>, accountId: string) {
+    event.preventDefault();
+    if (!session) return;
+    setError("");
+    const form = new FormData(event.currentTarget);
+    try {
+      await api(
+        `/financial/companies/${session.companyId}/accounts/${accountId}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ name: form.get("name"), type: form.get("type") }),
+        },
+        session,
+      );
+      await refreshDashboardData(session, period);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Erro ao editar conta.");
+    }
+  }
+
+  async function archiveAccount(accountId: string) {
+    if (!session) return;
+    if (!window.confirm("Arquivar esta conta? O histórico será preservado.")) return;
+    setError("");
+    try {
+      await api(
+        `/financial/companies/${session.companyId}/accounts/${accountId}/archive`,
+        { method: "PATCH" },
+        session,
+      );
+      await refreshDashboardData(session, period);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Erro ao arquivar conta.");
+    }
+  }
+
+  async function createCategory(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!session) return;
+    setError("");
+    const form = new FormData(event.currentTarget);
+    try {
+      await api(
+        `/financial/companies/${session.companyId}/categories`,
+        {
+          method: "POST",
+          body: JSON.stringify({ name: form.get("categoryName"), direction: form.get("categoryDirection") }),
+        },
+        session,
+      );
+      await refreshDashboardData(session, period);
+      event.currentTarget.reset();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Erro ao criar categoria.");
+    }
+  }
+
+  async function updateCategory(event: FormEvent<HTMLFormElement>, categoryId: string) {
+    event.preventDefault();
+    if (!session) return;
+    setError("");
+    const form = new FormData(event.currentTarget);
+    try {
+      await api(
+        `/financial/companies/${session.companyId}/categories/${categoryId}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ name: form.get("name"), direction: form.get("direction") }),
+        },
+        session,
+      );
+      await refreshDashboardData(session, period);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Erro ao editar categoria.");
+    }
+  }
+
+  async function archiveCategory(categoryId: string) {
+    if (!session) return;
+    if (!window.confirm("Arquivar esta categoria? O histórico será preservado.")) return;
+    setError("");
+    try {
+      await api(
+        `/financial/companies/${session.companyId}/categories/${categoryId}/archive`,
+        { method: "PATCH" },
+        session,
+      );
+      await refreshDashboardData(session, period);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Erro ao arquivar categoria.");
     }
   }
 
@@ -652,6 +767,12 @@ export default function Home() {
                   logout={logout}
                   profiles={profiles}
                   enterpriseSummary={enterpriseSummary}
+                  createAccount={createAccount}
+                  updateAccount={updateAccount}
+                  archiveAccount={archiveAccount}
+                  createCategory={createCategory}
+                  updateCategory={updateCategory}
+                  archiveCategory={archiveCategory}
                 />
               ) : (
                 <DashboardBootstrapSection

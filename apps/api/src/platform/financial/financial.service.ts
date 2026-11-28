@@ -59,6 +59,12 @@ export class FinancialService {
   }
 
   async archiveAccount(tenantId: string, companyId: string, accountId: string) {
+    const inUse = await this.prisma.financialEntry.count({
+      where: { tenantId, companyId, accountId },
+    });
+    if (inUse > 0) {
+      throw new ConflictException('Account cannot be archived while it has financial entries');
+    }
     const updated = await this.prisma.financialAccount.updateMany({
       where: {
         id: accountId,
@@ -72,6 +78,48 @@ export class FinancialService {
       throw new NotFoundException('Active account not found in company scope');
     }
     return { archived: true };
+  }
+
+  async updateAccount(input: {
+    tenantId: string;
+    companyId: string;
+    accountId: string;
+    name: string;
+    type: FinancialAccountType;
+  }) {
+    await this.ensureCompany(input.tenantId, input.companyId);
+    const name = input.name.trim();
+    if (!name) {
+      throw new BadRequestException('Account name is required');
+    }
+    const duplicate = await this.prisma.financialAccount.findFirst({
+      where: {
+        tenantId: input.tenantId,
+        companyId: input.companyId,
+        archivedAt: null,
+        id: { not: input.accountId },
+        name: { equals: name, mode: 'insensitive' },
+      },
+      select: { id: true },
+    });
+    if (duplicate) {
+      throw new ConflictException('Active account with this name already exists');
+    }
+    const updated = await this.prisma.financialAccount.updateMany({
+      where: {
+        id: input.accountId,
+        tenantId: input.tenantId,
+        companyId: input.companyId,
+        archivedAt: null,
+      },
+      data: { name, type: input.type },
+    });
+    if (!updated.count) {
+      throw new NotFoundException('Active account not found in company scope');
+    }
+    return this.prisma.financialAccount.findUnique({
+      where: { id: input.accountId },
+    });
   }
 
   async listCategories(tenantId: string, companyId: string, includeArchived: boolean) {
@@ -123,6 +171,13 @@ export class FinancialService {
   }
 
   async archiveCategory(tenantId: string, companyId: string, categoryId: string) {
+    const [entryCount, obligationCount] = await Promise.all([
+      this.prisma.financialEntry.count({ where: { tenantId, companyId, categoryId } }),
+      this.prisma.financialObligation.count({ where: { tenantId, companyId, categoryId } }),
+    ]);
+    if (entryCount > 0 || obligationCount > 0) {
+      throw new ConflictException('Category cannot be archived while it has financial records');
+    }
     const updated = await this.prisma.financialCategory.updateMany({
       where: {
         id: categoryId,
@@ -136,6 +191,49 @@ export class FinancialService {
       throw new NotFoundException('Active category not found in company scope');
     }
     return { archived: true };
+  }
+
+  async updateCategory(input: {
+    tenantId: string;
+    companyId: string;
+    categoryId: string;
+    name: string;
+    direction: FinancialCategoryDirection;
+  }) {
+    await this.ensureCompany(input.tenantId, input.companyId);
+    const name = input.name.trim();
+    if (!name) {
+      throw new BadRequestException('Category name is required');
+    }
+    const duplicate = await this.prisma.financialCategory.findFirst({
+      where: {
+        tenantId: input.tenantId,
+        companyId: input.companyId,
+        archivedAt: null,
+        direction: input.direction,
+        id: { not: input.categoryId },
+        name: { equals: name, mode: 'insensitive' },
+      },
+      select: { id: true },
+    });
+    if (duplicate) {
+      throw new ConflictException('Active category with this name already exists');
+    }
+    const updated = await this.prisma.financialCategory.updateMany({
+      where: {
+        id: input.categoryId,
+        tenantId: input.tenantId,
+        companyId: input.companyId,
+        archivedAt: null,
+      },
+      data: { name, direction: input.direction },
+    });
+    if (!updated.count) {
+      throw new NotFoundException('Active category not found in company scope');
+    }
+    return this.prisma.financialCategory.findUnique({
+      where: { id: input.categoryId },
+    });
   }
 
   async listEntries(input: {
