@@ -21,6 +21,8 @@ Web Next.js/TypeScript, API NestJS REST/OpenAPI, PostgreSQL/Prisma, Flutter/Dart
 
 Cada módulo administrativo possui rota própria. Providers concentram estado transversal; páginas coordenam componentes do módulo sem incorporar chamadas diretas compartilhadas entre domínios.
 
+Módulos de navegação possuem dashboard próprio e submenus por entidade ou ação. Listagens usam o componente `DataTable` compartilhado, com busca, filtros, paginação, estado vazio e ações por linha. Operações financeiras e fiscais preservam histórico; ações destrutivas são substituídas por arquivamento, cancelamento ou correção rastreável.
+
 ## Dados e segurança
 Tenant → Organization → Company → Establishment. Membership associa identidade a escopos autorizados. Entidades empresariais incluem tenant_id; chaves compostas impedem referências cruzadas. RLS como defesa adicional, com papel de aplicação sem bypass e contexto transacional testado. Acesso negado por padrão. CNPJ tratado como texto, sem pressupor formato exclusivamente numérico.
 

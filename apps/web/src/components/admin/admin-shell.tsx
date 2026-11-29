@@ -7,34 +7,86 @@ import type { ReactNode } from "react";
 import { useSession } from "../../features/session/session-provider";
 
 const NAVIGATION = [
-  { href: "/dashboard", label: "Visão geral" },
-  { href: "/financeiro", label: "Financeiro" },
-  { href: "/fiscal", label: "Fiscal" },
-  { href: "/assinatura", label: "Assinatura" },
-  { href: "/configuracao", label: "Configuração" },
+  { href: "/dashboard", label: "Visão geral", children: [] },
+  {
+    href: "/financeiro",
+    label: "Financeiro",
+    children: [
+      { href: "/financeiro", label: "Dashboard" },
+      { href: "/financeiro/lancamentos", label: "Lançamentos" },
+      { href: "/financeiro/contas", label: "Contas" },
+      { href: "/financeiro/categorias", label: "Categorias" },
+    ],
+  },
+  {
+    href: "/fiscal",
+    label: "Fiscal",
+    children: [
+      { href: "/fiscal", label: "Dashboard" },
+      { href: "/fiscal/limite", label: "Limite MEI" },
+      { href: "/fiscal/obrigacoes", label: "Obrigações" },
+    ],
+  },
+  {
+    href: "/assinatura",
+    label: "Assinatura",
+    children: [
+      { href: "/assinatura", label: "Dashboard" },
+      { href: "/assinatura/planos", label: "Planos" },
+    ],
+  },
+  {
+    href: "/configuracao",
+    label: "Configuração",
+    children: [
+      { href: "/configuracao", label: "Dashboard" },
+      { href: "/configuracao/estrutura", label: "Estrutura" },
+      { href: "/configuracao/perfis", label: "Perfis" },
+    ],
+  },
 ];
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { logout } = useSession();
   const [open, setOpen] = useState(false);
-  const current = NAVIGATION.find((item) => pathname.startsWith(item.href));
+  const currentModule = NAVIGATION.find((item) => pathname.startsWith(item.href));
+  const current = currentModule?.children.find((item) => item.href === pathname) ?? currentModule;
 
-  const links = NAVIGATION.map((item) => (
-    <Link
-      key={item.href}
-      href={item.href}
-      onClick={() => setOpen(false)}
-      aria-current={pathname === item.href ? "page" : undefined}
-      className={`flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold ${
-        pathname === item.href
-          ? "bg-slate-800 text-white"
-          : "text-slate-400 hover:bg-slate-900 hover:text-white"
-      }`}
-    >
-      {item.label}
-    </Link>
-  ));
+  const links = NAVIGATION.map((module) => {
+    const active = pathname.startsWith(module.href);
+    return (
+      <div key={module.href} className="space-y-1">
+        <Link
+          href={module.href}
+          onClick={() => setOpen(false)}
+          aria-current={active && module.children.length === 0 ? "page" : undefined}
+          className={`flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold ${
+            active ? "bg-slate-800 text-white" : "text-slate-400 hover:bg-slate-900 hover:text-white"
+          }`}
+        >
+          {module.label}
+        </Link>
+        {active && module.children.length > 0 && (
+          <div className="space-y-1 border-l border-slate-700 py-1 pl-3">
+            {module.children.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setOpen(false)}
+                aria-current={pathname === item.href ? "page" : undefined}
+                className={`flex min-h-9 items-center rounded-lg px-3 text-xs font-medium ${
+                  pathname === item.href ? "bg-emerald-500/15 text-emerald-300" : "text-slate-400 hover:text-white"
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  });
 
   return (
     <main className="min-h-screen bg-slate-100">
@@ -53,7 +105,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <div className="min-w-0">
           <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 sm:px-6 lg:px-8">
             <div className="min-w-0">
-              <p className="truncate text-xs text-slate-500">Eloide MEI / {current?.label ?? "Painel"}</p>
+              <p className="truncate text-xs text-slate-500">Eloide MEI / {currentModule?.label ?? "Painel"}{current && current.label !== currentModule?.label ? ` / ${current.label}` : ""}</p>
               <h1 className="truncate text-lg font-semibold text-slate-950">{current?.label ?? "Painel"}</h1>
             </div>
             <div className="flex gap-2 lg:hidden">
@@ -61,7 +113,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <button type="button" onClick={logout} className="min-h-10 rounded-lg border border-slate-200 px-3 text-sm font-semibold">Sair</button>
             </div>
           </header>
-          {open && <nav className="grid grid-cols-2 gap-2 border-b bg-white p-4 lg:hidden" aria-label="Navegação móvel">{links}</nav>}
+          {open && <nav className="space-y-2 border-b border-slate-800 bg-slate-950 p-4 lg:hidden" aria-label="Navegação móvel">{links}</nav>}
           <div id="page-content" className="mx-auto max-w-[1440px] p-4 sm:p-6 lg:p-8">{children}</div>
         </div>
       </div>
